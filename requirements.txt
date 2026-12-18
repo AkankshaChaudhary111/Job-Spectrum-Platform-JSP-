@@ -1,0 +1,36 @@
+# =============================================================
+#  JSP – Job Spectrum Platform
+#  requirements.txt
+#
+#  Install with:
+#      pip install -r requirements.txt
+# =============================================================
+
+# ── Web framework ─────────────────────────────────────────────
+Flask==3.0.3
+
+# ── Database ──────────────────────────────────────────────────
+Flask-SQLAlchemy==3.1.1
+SQLAlchemy==2.0.30
+PyMySQL==1.1.1          # Pure-Python MySQL driver (no C extensions needed)
+cryptography==42.0.7    # Required by PyMySQL for SSL connections
+
+# ── Authentication ────────────────────────────────────────────
+Flask-Login==0.6.3
+Werkzeug==3.0.3         # Provides generate_password_hash / check_password_hash
+
+# ── Forms & validation ────────────────────────────────────────
+# (Using plain Flask request.form; add Flask-WTF if CSRF protection needed)
+# Flask-WTF==1.2.1
+
+# ── Environment variables ─────────────────────────────────────
+python-dotenv==1.0.1
+
+# ── File handling ─────────────────────────────────────────────
+Pillow==10.3.0          # Optional: image validation / thumbnail generation
+
+# ── Utilities ─────────────────────────────────────────────────
+click==8.1.7            # Bundled with Flask; listed for explicit pinning
+itsdangerous==2.2.0     # Bundled with Flask; used for session signing
+Jinja2==3.1.4           # Bundled with Flask; template engine
+MarkupSafe==2.1.5       # Jinja2 dependency
