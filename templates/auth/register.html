@@ -1,0 +1,556 @@
+{% extends "base.html" %}
+
+{% block title %}Register as Job Seeker – JSP{% endblock %}
+
+{% block extra_head %}
+<style>
+  .reg-section-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--jsp-primary);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--jsp-border);
+  }
+  .pw-strength-wrap {
+    margin-top: 0.4rem;
+  }
+  .pw-strength-track {
+    background: var(--jsp-border);
+    border-radius: 100px;
+    height: 5px;
+    overflow: hidden;
+    margin-bottom: 0.25rem;
+  }
+  #pw-strength-bar {
+    height: 100%;
+    width: 0%;
+    border-radius: 100px;
+    transition: width 0.3s ease, background 0.3s ease;
+  }
+  #pw-strength-label {
+    font-size: 0.74rem;
+    color: var(--jsp-muted);
+    font-weight: 500;
+  }
+  .marks-group { position: relative; }
+  .marks-group .pct-badge {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.75rem;
+    color: var(--jsp-muted);
+    pointer-events: none;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper" style="align-items:flex-start; padding-top:2rem; padding-bottom:3rem;">
+  <div class="auth-card" style="max-width:720px;">
+
+    <!-- ── Card header ──────────────────────────────────────── -->
+    <div class="auth-card-header">
+      <div class="logo-mark-lg">JSP</div>
+      <span class="role-badge role-badge-seeker">
+        <i class="bi bi-person-fill"></i> Job Seeker Registration
+      </span>
+      <h2>Create Your Account</h2>
+      <p>Join 12 Lakh+ professionals on Job Spectrum Platform</p>
+    </div>
+
+    <div class="auth-card-body">
+
+      <form method="POST"
+            action="{{ url_for('auth.register') }}"
+            enctype="multipart/form-data"
+            novalidate
+            autocomplete="off"
+            id="seekerRegForm">
+
+        <!-- ═══════════════════════════════════════════════════
+             SECTION 1 · Personal Information
+        ════════════════════════════════════════════════════ -->
+        <div class="reg-section-title">
+          <i class="bi bi-person-circle"></i> Personal Information
+        </div>
+
+        <div class="row g-3 mb-3">
+
+          <!-- Full name -->
+          <div class="col-md-6">
+            <label for="full_name" class="form-label">
+              Full Name <span class="req">*</span>
+            </label>
+            <input type="text"
+                   id="full_name"
+                   name="full_name"
+                   class="form-control"
+                   placeholder="Rahul Kumar Singh"
+                   value="{{ form_data.full_name if form_data else '' }}"
+                   required
+                   autofocus>
+          </div>
+
+          <!-- Father's name -->
+          <div class="col-md-6">
+            <label for="fathers_name" class="form-label">
+              Father's Name
+            </label>
+            <input type="text"
+                   id="fathers_name"
+                   name="fathers_name"
+                   class="form-control"
+                   placeholder="Ramesh Kumar Singh"
+                   value="{{ form_data.fathers_name if form_data else '' }}">
+          </div>
+
+          <!-- Email -->
+          <div class="col-md-6">
+            <label for="email" class="form-label">
+              Email Address <span class="req">*</span>
+            </label>
+            <input type="email"
+                   id="email"
+                   name="email"
+                   class="form-control"
+                   placeholder="rahul@example.com"
+                   value="{{ form_data.email if form_data else '' }}"
+                   required
+                   autocomplete="email">
+          </div>
+
+          <!-- Phone -->
+          <div class="col-md-6">
+            <label for="phone" class="form-label">
+              Mobile Number <span class="req">*</span>
+            </label>
+            <input type="tel"
+                   id="phone"
+                   name="phone"
+                   class="form-control"
+                   placeholder="+91 98765 43210"
+                   value="{{ form_data.phone if form_data else '' }}"
+                   required>
+          </div>
+
+          <!-- Date of birth -->
+          <div class="col-md-6">
+            <label for="date_of_birth" class="form-label">Date of Birth</label>
+            <input type="date"
+                   id="date_of_birth"
+                   name="date_of_birth"
+                   class="form-control"
+                   value="{{ form_data.date_of_birth if form_data else '' }}">
+          </div>
+
+          <!-- City -->
+          <div class="col-md-3">
+            <label for="city" class="form-label">City</label>
+            <input type="text"
+                   id="city"
+                   name="city"
+                   class="form-control"
+                   placeholder="Patna"
+                   value="{{ form_data.city if form_data else '' }}">
+          </div>
+
+          <!-- State -->
+          <div class="col-md-3">
+            <label for="state" class="form-label">State</label>
+            <input type="text"
+                   id="state"
+                   name="state"
+                   class="form-control"
+                   placeholder="Bihar"
+                   value="{{ form_data.state if form_data else '' }}">
+          </div>
+
+          <!-- Address -->
+          <div class="col-12">
+            <label for="address" class="form-label">Full Address</label>
+            <textarea id="address"
+                      name="address"
+                      class="form-control"
+                      rows="2"
+                      placeholder="House No., Street, Area, City, State – PIN">{{ form_data.address if form_data else '' }}</textarea>
+          </div>
+
+        </div><!-- /row personal -->
+
+        <!-- ═══════════════════════════════════════════════════
+             SECTION 2 · Academic Records
+        ════════════════════════════════════════════════════ -->
+        <div class="reg-section-title mt-2">
+          <i class="bi bi-mortarboard"></i> Academic Records
+        </div>
+
+        <div class="row g-3 mb-3">
+
+          <!-- Qualification -->
+          <div class="col-md-6">
+            <label for="qualification" class="form-label">
+              Highest Qualification <span class="req">*</span>
+            </label>
+            <select id="qualification" name="qualification" class="form-select" required>
+              <option value="" disabled {% if not form_data %}selected{% endif %}>
+                — Select qualification —
+              </option>
+              {% set opts = [
+                '8th Pass','10th Pass','12th Pass',
+                'ITI / Diploma','Graduate (B.A / B.Sc / B.Com)',
+                'Graduate (B.Tech / B.E)','Post Graduate','PhD / Doctorate'
+              ] %}
+              {% for opt in opts %}
+                <option value="{{ opt }}"
+                  {% if form_data and form_data.qualification == opt %}selected{% endif %}>
+                  {{ opt }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Field of study -->
+          <div class="col-md-6">
+            <label for="field_of_study" class="form-label">Field / Stream</label>
+            <input type="text"
+                   id="field_of_study"
+                   name="field_of_study"
+                   class="form-control"
+                   placeholder="e.g. Mechanical Engg, B.Com, Arts"
+                   value="{{ form_data.field_of_study if form_data else '' }}">
+          </div>
+
+          <!-- 10th marks -->
+          <div class="col-md-4">
+            <label for="marks_10th" class="form-label">
+              10th Board Marks <small class="text-muted">(% or CGPA)</small>
+            </label>
+            <div class="marks-group">
+              <input type="number"
+                     id="marks_10th"
+                     name="marks_10th"
+                     class="form-control"
+                     placeholder="87.40"
+                     min="0" max="100" step="0.01"
+                     value="{{ form_data.marks_10th if form_data else '' }}">
+              <span class="pct-badge">%</span>
+            </div>
+          </div>
+
+          <!-- 12th marks -->
+          <div class="col-md-4">
+            <label for="marks_12th" class="form-label">
+              12th Board Marks <small class="text-muted">(% or CGPA)</small>
+            </label>
+            <div class="marks-group">
+              <input type="number"
+                     id="marks_12th"
+                     name="marks_12th"
+                     class="form-control"
+                     placeholder="82.00"
+                     min="0" max="100" step="0.01"
+                     value="{{ form_data.marks_12th if form_data else '' }}">
+              <span class="pct-badge">%</span>
+            </div>
+          </div>
+
+          <!-- College CPI / CGPA -->
+          <div class="col-md-4">
+            <label for="college_cpi" class="form-label">
+              College CPI / CGPA <small class="text-muted">(out of 10)</small>
+            </label>
+            <input type="number"
+                   id="college_cpi"
+                   name="college_cpi"
+                   class="form-control"
+                   placeholder="8.2"
+                   min="0" max="10" step="0.01"
+                   value="{{ form_data.college_cpi if form_data else '' }}">
+          </div>
+
+        </div><!-- /row academic -->
+
+        <!-- ═══════════════════════════════════════════════════
+             SECTION 3 · Career Profile
+        ════════════════════════════════════════════════════ -->
+        <div class="reg-section-title mt-2">
+          <i class="bi bi-briefcase"></i> Career Profile
+        </div>
+
+        <div class="row g-3 mb-3">
+
+          <!-- Skills -->
+          <div class="col-12">
+            <label for="skills" class="form-label">
+              Key Skills <span class="req">*</span>
+            </label>
+            <input type="text"
+                   id="skills"
+                   name="skills"
+                   class="form-control"
+                   placeholder="e.g. Welding, AutoCAD, MS Excel, Python, Communication (comma-separated)"
+                   value="{{ form_data.skills if form_data else '' }}"
+                   required>
+            <div class="form-text">Separate each skill with a comma.</div>
+          </div>
+
+          <!-- Experience years -->
+          <div class="col-md-4">
+            <label for="experience_years" class="form-label">Years of Experience</label>
+            <select id="experience_years" name="experience_years" class="form-select">
+              <option value="0" {% if not form_data or form_data.experience_years=='0' %}selected{% endif %}>
+                Fresher (0 years)
+              </option>
+              {% for yr in ['1','2','3','4','5','6','7','8','9','10'] %}
+                <option value="{{ yr }}"
+                  {% if form_data and form_data.experience_years == yr %}selected{% endif %}>
+                  {{ yr }} year{% if yr != '1' %}s{% endif %}
+                </option>
+              {% endfor %}
+              <option value="11"
+                {% if form_data and form_data.experience_years == '11' %}selected{% endif %}>
+                10+ years
+              </option>
+            </select>
+          </div>
+
+          <!-- Current / last employer -->
+          <div class="col-md-8">
+            <label for="current_employer" class="form-label">Current / Last Employer</label>
+            <input type="text"
+                   id="current_employer"
+                   name="current_employer"
+                   class="form-control"
+                   placeholder="Company name (leave blank if fresher)"
+                   value="{{ form_data.current_employer if form_data else '' }}">
+          </div>
+
+          <!-- Experience detail -->
+          <div class="col-12">
+            <label for="experience_detail" class="form-label">
+              Work Experience Details
+            </label>
+            <textarea id="experience_detail"
+                      name="experience_detail"
+                      class="form-control"
+                      rows="3"
+                      placeholder="Briefly describe your previous roles and responsibilities…">{{ form_data.experience_detail if form_data else '' }}</textarea>
+          </div>
+
+        </div><!-- /row career -->
+
+        <!-- ═══════════════════════════════════════════════════
+             SECTION 4 · File Uploads
+        ════════════════════════════════════════════════════ -->
+        <div class="reg-section-title mt-2">
+          <i class="bi bi-cloud-upload"></i> Documents &amp; Photo
+        </div>
+
+        <div class="row g-3 mb-3">
+
+          <!-- Profile photo -->
+          <div class="col-md-4">
+            <label class="form-label d-block">
+              Profile Photo
+              <small class="text-muted">(JPG / PNG, max 2 MB)</small>
+            </label>
+            <label class="file-upload-zone d-block" style="position:relative;">
+              <i class="bi bi-person-bounding-box"></i>
+              <strong>Click to upload photo</strong>
+              <p>or drag &amp; drop here</p>
+              <input type="file"
+                     name="photo"
+                     accept=".jpg,.jpeg,.png,.webp"
+                     style="display:none;">
+            </label>
+          </div>
+
+          <!-- Resume -->
+          <div class="col-md-4">
+            <label class="form-label d-block">
+              Resume <span class="req">*</span>
+              <small class="text-muted">(PDF / DOC / DOCX, max 5 MB)</small>
+            </label>
+            <label class="file-upload-zone d-block" style="position:relative;">
+              <i class="bi bi-file-earmark-person"></i>
+              <strong>Upload your resume</strong>
+              <p>PDF, DOC or DOCX</p>
+              <input type="file"
+                     name="resume"
+                     accept=".pdf,.doc,.docx"
+                     style="display:none;">
+            </label>
+          </div>
+
+          <!-- Transcript / marksheet -->
+          <div class="col-md-4">
+            <label class="form-label d-block">
+              Transcript / Marksheet
+              <small class="text-muted">(PDF / JPG / PNG, max 5 MB)</small>
+            </label>
+            <label class="file-upload-zone d-block" style="position:relative;">
+              <i class="bi bi-file-earmark-text"></i>
+              <strong>Upload marksheet</strong>
+              <p>10th / 12th / College</p>
+              <input type="file"
+                     name="transcript"
+                     accept=".pdf,.jpg,.jpeg,.png"
+                     style="display:none;">
+            </label>
+          </div>
+
+        </div><!-- /row uploads -->
+
+        <!-- ═══════════════════════════════════════════════════
+             SECTION 5 · Account Security
+        ════════════════════════════════════════════════════ -->
+        <div class="reg-section-title mt-2">
+          <i class="bi bi-shield-lock"></i> Account Security
+        </div>
+
+        <div class="row g-3 mb-4">
+
+          <!-- Password -->
+          <div class="col-md-6">
+            <label for="password" class="form-label">
+              Password <span class="req">*</span>
+            </label>
+            <div class="input-group">
+              <input type="password"
+                     id="password"
+                     name="password"
+                     class="form-control"
+                     placeholder="Create a strong password"
+                     required
+                     autocomplete="new-password">
+              <button type="button"
+                      class="btn-pw-toggle"
+                      aria-label="Show password">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+            <!-- Strength meter -->
+            <div class="pw-strength-wrap">
+              <div class="pw-strength-track">
+                <div id="pw-strength-bar"></div>
+              </div>
+              <span id="pw-strength-label"></span>
+              <div class="form-text mt-1">
+                Min. 8 chars · uppercase · lowercase · number · special character
+              </div>
+            </div>
+          </div>
+
+          <!-- Confirm password -->
+          <div class="col-md-6">
+            <label for="confirm_password" class="form-label">
+              Confirm Password <span class="req">*</span>
+            </label>
+            <div class="input-group">
+              <input type="password"
+                     id="confirm_password"
+                     name="confirm_password"
+                     class="form-control"
+                     placeholder="Re-enter your password"
+                     required
+                     autocomplete="new-password">
+              <button type="button"
+                      class="btn-pw-toggle"
+                      aria-label="Show confirm password">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+            <div id="pw-match-msg" class="form-text mt-1"></div>
+          </div>
+
+        </div><!-- /row security -->
+
+        <!-- ── Terms ─────────────────────────────────────────── -->
+        <div class="form-check mb-4">
+          <input class="form-check-input"
+                 type="checkbox"
+                 id="agree_terms"
+                 name="agree_terms"
+                 required>
+          <label class="form-check-label" for="agree_terms">
+            I agree to the
+            <a href="#" target="_blank">Terms of Use</a>
+            and
+            <a href="#" target="_blank">Privacy Policy</a>
+            <span class="req">*</span>
+          </label>
+        </div>
+
+        <!-- ── Submit ─────────────────────────────────────────── -->
+        <button type="submit"
+                class="btn-jsp-primary mb-3"
+                id="reg-submit-btn">
+          <i class="bi bi-person-plus-fill"></i>
+          Create My Account
+        </button>
+
+        <!-- ── Already registered ─────────────────────────────── -->
+        <p class="text-center mb-0" style="font-size:0.875rem; color:#374151;">
+          Already have an account?
+          <a href="{{ url_for('auth.login') }}" style="font-weight:600;">
+            Sign in here
+          </a>
+        </p>
+
+      </form>
+    </div><!-- /.auth-card-body -->
+  </div><!-- /.auth-card -->
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+  /* ── Live password-match indicator ─────────────────────── */
+  var pw  = document.getElementById('password');
+  var cpw = document.getElementById('confirm_password');
+  var msg = document.getElementById('pw-match-msg');
+
+  function checkMatch() {
+    if (!cpw.value) { msg.textContent = ''; return; }
+    if (pw.value === cpw.value) {
+      msg.textContent = '✓ Passwords match';
+      msg.style.color = 'var(--jsp-success)';
+    } else {
+      msg.textContent = '✗ Passwords do not match';
+      msg.style.color = 'var(--jsp-danger)';
+    }
+  }
+  if (pw && cpw) {
+    pw.addEventListener('input',  checkMatch);
+    cpw.addEventListener('input', checkMatch);
+  }
+
+  /* ── Prevent submit if passwords don't match ────────────── */
+  var form = document.getElementById('seekerRegForm');
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      if (pw.value !== cpw.value) {
+        e.preventDefault();
+        cpw.focus();
+        msg.textContent = '✗ Passwords do not match';
+        msg.style.color = 'var(--jsp-danger)';
+      }
+    });
+  }
+
+  /* ── File input label updates (handled in base.html) ───── */
+  /* base.html already attaches the file-upload-zone listeners */
+
+});
+</script>
+{% endblock %}

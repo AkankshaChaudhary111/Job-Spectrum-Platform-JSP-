@@ -1,0 +1,617 @@
+{% extends "base.html" %}
+
+{% block title %}Choose Your Collar – JSP{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* ── Page background ────────────────────────────────────── */
+  body {
+    background: linear-gradient(160deg, #000e2b 0%, #0d2a5e 45%, #f8fafc 45%);
+    min-height: 100vh;
+  }
+
+  /* ── Navbar: dark on top section ───────────────────────── */
+  .jsp-navbar {
+    background: rgba(0, 14, 43, 0.94) !important;
+    border-bottom-color: rgba(255,255,255,0.07) !important;
+  }
+  .jsp-navbar .navbar-brand       { color: #fff !important; }
+  .jsp-navbar .nav-link-pill      {
+    border-color: rgba(255,255,255,0.18) !important;
+    color: rgba(255,255,255,0.65) !important;
+  }
+  .jsp-navbar .nav-link-pill:hover {
+    background: rgba(255,255,255,0.07) !important;
+    color: #fff !important;
+    border-color: rgba(255,255,255,0.4) !important;
+  }
+
+  /* ── Page wrapper ───────────────────────────────────────── */
+  .collar-page {
+    padding: 2.5rem 1rem 4rem;
+  }
+
+  /* ── Top hero text (on dark section) ───────────────────── */
+  .collar-hero {
+    text-align: center;
+    color: #fff;
+    margin-bottom: 2.75rem;
+  }
+  .collar-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(26,86,219,0.2);
+    border: 1px solid rgba(26,86,219,0.35);
+    border-radius: 100px;
+    padding: 0.3rem 1rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #93c5fd;
+    margin-bottom: 1rem;
+  }
+  .collar-hero h1 {
+    font-family: 'Sora', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.75rem);
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+  }
+  .collar-hero h1 em {
+    font-style: normal;
+    background: linear-gradient(90deg, #60a5fa, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .collar-hero p {
+    font-size: 1rem;
+    color: rgba(255,255,255,0.62);
+    max-width: 520px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  /* ── Step indicator ─────────────────────────────────────── */
+  .progress-steps {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin-bottom: 2.5rem;
+  }
+  .ps-dot {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.78rem; font-weight: 700;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .ps-dot.done {
+    background: #10b981; color: #fff;
+    border: 2px solid #10b981;
+  }
+  .ps-dot.active {
+    background: #1a56db; color: #fff;
+    border: 2px solid #1a56db;
+    box-shadow: 0 0 0 4px rgba(26,86,219,0.25);
+  }
+  .ps-dot.pending {
+    background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.4);
+    border: 2px solid rgba(255,255,255,0.15);
+  }
+  .ps-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    position: absolute;
+    bottom: -18px;
+    left: 50%; transform: translateX(-50%);
+    white-space: nowrap;
+    color: rgba(255,255,255,0.5);
+  }
+  .ps-dot.active  .ps-label { color: #93c5fd; }
+  .ps-dot.done    .ps-label { color: #6ee7b7; }
+  .ps-line {
+    flex: 1; height: 2px;
+    max-width: 80px;
+    background: rgba(255,255,255,0.12);
+  }
+  .ps-line.done { background: #10b981; }
+
+  /* ── Collar grid ─────────────────────────────────────────── */
+  .collar-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+    max-width: 860px;
+    margin: 0 auto 2rem;
+  }
+
+  /* ── Collar card ─────────────────────────────────────────── */
+  .collar-card {
+    background: #fff;
+    border: 2.5px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 1.75rem 1.5rem 1.5rem;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    position: relative;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  /* Top accent bar */
+  .collar-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--card-accent);
+    border-radius: 0;
+    opacity: 0;
+    transition: opacity 0.22s ease;
+  }
+  .collar-card:hover {
+    border-color: var(--card-accent);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.1);
+  }
+  .collar-card:hover::before   { opacity: 1; }
+
+  /* Selected state */
+  .collar-card.selected {
+    border-color: var(--card-accent);
+    background: #fff;
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.13);
+  }
+  .collar-card.selected::before { opacity: 1; }
+
+  /* Check badge */
+  .card-check {
+    position: absolute;
+    top: 1rem; right: 1rem;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--card-accent);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    transform: scale(0.5);
+    transition: all 0.2s ease;
+  }
+  .card-check i { font-size: 0.8rem; color: #fff; }
+  .collar-card.selected .card-check {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  /* Icon circle */
+  .collar-icon-wrap {
+    width: 56px; height: 56px;
+    border-radius: 14px;
+    background: var(--card-bg-light);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 1rem;
+    transition: transform 0.2s ease;
+  }
+  .collar-card:hover .collar-icon-wrap,
+  .collar-card.selected .collar-icon-wrap {
+    transform: scale(1.08);
+  }
+  .collar-icon-wrap i {
+    font-size: 1.5rem;
+    color: var(--card-accent);
+  }
+
+  /* Card badge */
+  .collar-type-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0.25rem 0.75rem;
+    border-radius: 100px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: var(--card-bg-light);
+    color: var(--card-text-color);
+    margin-bottom: 0.6rem;
+  }
+
+  .collar-card h3 {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 0.5rem;
+    line-height: 1.3;
+  }
+  .collar-card p.collar-desc {
+    font-size: 0.83rem;
+    color: #64748b;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+  }
+
+  /* Role tags */
+  .role-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 0.85rem;
+  }
+  .role-tag {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.73rem;
+    color: #374151;
+    font-weight: 500;
+    transition: all 0.15s ease;
+  }
+  .collar-card.selected .role-tag,
+  .collar-card:hover .role-tag {
+    background: var(--card-bg-light);
+    border-color: transparent;
+    color: var(--card-text-color);
+  }
+
+  /* Suitable for line */
+  .suitable-line {
+    font-size: 0.75rem;
+    color: #94a3b8;
+    border-top: 1px solid #f1f5f9;
+    padding-top: 0.75rem;
+    line-height: 1.5;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+  .suitable-line i { flex-shrink: 0; margin-top: 1px; }
+
+  /* Hidden radio inputs */
+  .collar-radio { display: none; }
+
+  /* ── Submit area ─────────────────────────────────────────── */
+  .collar-submit-wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .btn-collar-submit {
+    background: #1a56db;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 0.85rem 3rem;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 260px;
+    justify-content: center;
+  }
+  .btn-collar-submit:hover:not(:disabled) {
+    background: #1141a3;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(26,86,219,0.35);
+  }
+  .btn-collar-submit:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+  .selected-label {
+    font-size: 0.85rem;
+    color: #64748b;
+    text-align: center;
+    min-height: 1.3em;
+  }
+  .selected-label strong { color: #1a56db; }
+
+  /* ── Already-selected notice ─────────────────────────────── */
+  .already-selected-notice {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: 12px;
+    padding: 0.9rem 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+    color: #0369a1;
+    max-width: 860px;
+    margin: 0 auto 1.5rem;
+  }
+  .already-selected-notice i { font-size: 1.1rem; flex-shrink: 0; }
+
+  /* ── Responsive ──────────────────────────────────────────── */
+  @media (max-width: 640px) {
+    body {
+      background: linear-gradient(180deg, #000e2b 0%, #0d2a5e 30%, #f8fafc 30%);
+    }
+    .collar-grid { grid-template-columns: 1fr; }
+    .btn-collar-submit { min-width: 100%; padding: 0.85rem 1rem; }
+  }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="collar-page">
+  <div class="container">
+
+    <!-- ── Hero heading ──────────────────────────────────────── -->
+    <div class="collar-hero">
+      <div class="collar-hero-badge">
+        <i class="bi bi-lightning-charge-fill"></i>
+        Step 2 of 2 – Almost there!
+      </div>
+      <h1>Choose Your <em>Collar Type</em></h1>
+      <p>
+        We'll use your collar selection to show you the most relevant
+        jobs, courses, and mentors — tailored specifically for you.
+      </p>
+    </div>
+
+    <!-- ── Progress steps ────────────────────────────────────── -->
+    <div class="progress-steps mb-4" style="position:relative; padding-bottom:1.5rem;">
+      <div class="ps-dot done">
+        <i class="bi bi-check-lg" style="font-size:0.85rem;"></i>
+        <span class="ps-label">Registered</span>
+      </div>
+      <div class="ps-line done"></div>
+      <div class="ps-dot active">
+        2
+        <span class="ps-label">Choose Collar</span>
+      </div>
+      <div class="ps-line"></div>
+      <div class="ps-dot pending">
+        3
+        <span class="ps-label">Dashboard</span>
+      </div>
+    </div>
+
+    <!-- ── Already-selected notice (only on re-visit) ──────── -->
+    {% if current_collar %}
+      <div class="already-selected-notice">
+        <i class="bi bi-info-circle-fill"></i>
+        <span>
+          You previously selected <strong>{{ current_collar }}</strong>.
+          You can change it below and click <em>Confirm</em> to update.
+        </span>
+      </div>
+    {% endif %}
+
+    <!-- ── Collar selection form ─────────────────────────────── -->
+    <form method="POST"
+          action="{{ url_for('seeker.select_collar') }}"
+          id="collarForm"
+          novalidate>
+
+      <!-- ── Collar cards grid ─────────────────────────────── -->
+      <div class="collar-grid" id="collarGrid">
+
+        {% for collar in collar_meta %}
+        <div
+          class="collar-card {% if current_collar == collar.value %}selected{% endif %}"
+          id="card-{{ loop.index }}"
+          data-value="{{ collar.value }}"
+          style="
+            --card-accent:     {{ collar.accent }};
+            --card-bg-light:   {{ collar.bg_light }};
+            --card-text-color: {{ collar.text_color }};
+          "
+          role="radio"
+          aria-checked="{{ 'true' if current_collar == collar.value else 'false' }}"
+          tabindex="0"
+          aria-label="Select {{ collar.value }}"
+        >
+          <!-- Hidden radio that carries the actual POST value -->
+          <input
+            type="radio"
+            class="collar-radio"
+            name="collar"
+            value="{{ collar.value }}"
+            id="radio-{{ loop.index }}"
+            {% if current_collar == collar.value %}checked{% endif %}
+          />
+
+          <!-- Check badge (visible when selected) -->
+          <div class="card-check">
+            <i class="bi bi-check-lg"></i>
+          </div>
+
+          <!-- Icon -->
+          <div class="collar-icon-wrap">
+            <i class="bi {{ collar.icon }}"></i>
+          </div>
+
+          <!-- Type badge -->
+          <div class="collar-type-badge">
+            <i class="bi {{ collar.icon }}"></i>
+            {{ collar.badge_label }}
+          </div>
+
+          <!-- Headline -->
+          <h3>{{ collar.headline }}</h3>
+
+          <!-- Description -->
+          <p class="collar-desc">{{ collar.description }}</p>
+
+          <!-- Example roles -->
+          <div class="role-tags">
+            {% for role in collar.roles %}
+              <span class="role-tag">{{ role }}</span>
+            {% endfor %}
+          </div>
+
+          <!-- Suitable for -->
+          <div class="suitable-line">
+            <i class="bi bi-mortarboard"></i>
+            <span>{{ collar.suitable_for }}</span>
+          </div>
+
+        </div><!-- /.collar-card -->
+        {% endfor %}
+
+      </div><!-- /#collarGrid -->
+
+      <!-- ── Submit area ──────────────────────────────────────── -->
+      <div class="collar-submit-wrap">
+
+        <!-- Dynamic label showing what is selected -->
+        <div class="selected-label" id="selectedLabel">
+          {% if current_collar %}
+            Currently selected: <strong>{{ current_collar }}</strong>
+          {% else %}
+            Select a collar above to continue
+          {% endif %}
+        </div>
+
+        <button
+          type="submit"
+          class="btn-collar-submit"
+          id="submitBtn"
+          {% if not current_collar %}disabled{% endif %}
+        >
+          <i class="bi bi-arrow-right-circle-fill"></i>
+          <span id="submitBtnText">
+            {% if current_collar %}
+              Confirm &amp; Go to Dashboard
+            {% else %}
+              Select a Collar First
+            {% endif %}
+          </span>
+        </button>
+
+        <!-- Logout / go back safely -->
+        <a href="{{ url_for('auth.logout') }}"
+           style="font-size:0.8rem; color:#94a3b8; text-decoration:none;">
+          <i class="bi bi-box-arrow-left"></i> Logout and come back later
+        </a>
+
+      </div><!-- /.collar-submit-wrap -->
+
+    </form><!-- /#collarForm -->
+
+  </div><!-- /.container -->
+</div><!-- /.collar-page -->
+{% endblock %}
+
+
+{% block extra_scripts %}
+<script>
+(function () {
+  'use strict';
+
+  /* ── DOM refs ───────────────────────────────────────────── */
+  var cards       = document.querySelectorAll('.collar-card');
+  var submitBtn   = document.getElementById('submitBtn');
+  var submitText  = document.getElementById('submitBtnText');
+  var selLabel    = document.getElementById('selectedLabel');
+
+  /* ── Select a card ──────────────────────────────────────── */
+  function selectCard(card) {
+    /* Deselect all */
+    cards.forEach(function (c) {
+      c.classList.remove('selected');
+      c.setAttribute('aria-checked', 'false');
+      c.querySelector('.collar-radio').checked = false;
+    });
+
+    /* Select clicked */
+    card.classList.add('selected');
+    card.setAttribute('aria-checked', 'true');
+    var radio = card.querySelector('.collar-radio');
+    radio.checked = true;
+
+    var value = card.dataset.value;
+
+    /* Update label */
+    selLabel.innerHTML =
+      'Selected: <strong>' + value + '</strong>';
+
+    /* Enable button */
+    submitBtn.disabled = false;
+    submitText.textContent = 'Confirm & Go to Dashboard';
+
+    /* Smooth scroll to submit on mobile */
+    if (window.innerWidth < 768) {
+      submitBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  /* ── Click listeners ────────────────────────────────────── */
+  cards.forEach(function (card) {
+    card.addEventListener('click', function () {
+      selectCard(card);
+    });
+
+    /* Keyboard: Space / Enter activates the card ─────────── */
+    card.addEventListener('keydown', function (e) {
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        selectCard(card);
+      }
+    });
+  });
+
+  /* ── Client-side guard before submit ───────────────────── */
+  document.getElementById('collarForm').addEventListener('submit', function (e) {
+    var checked = document.querySelector('.collar-radio:checked');
+    if (!checked) {
+      e.preventDefault();
+
+      /* Flash inline error */
+      var existing = document.getElementById('js-collar-error');
+      if (!existing) {
+        var err = document.createElement('div');
+        err.id = 'js-collar-error';
+        err.style.cssText =
+          'background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;' +
+          'border-radius:10px;padding:0.75rem 1rem;font-size:0.875rem;' +
+          'font-weight:500;text-align:center;max-width:860px;margin:0 auto 1rem;' +
+          'display:flex;align-items:center;justify-content:center;gap:0.5rem;';
+        err.innerHTML =
+          '<i class="bi bi-exclamation-triangle-fill"></i>' +
+          'Please select a collar category before continuing.';
+        var grid = document.getElementById('collarGrid');
+        grid.parentNode.insertBefore(err, grid);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
+
+  /* ── Hover: lift sibling cards slightly ─────────────────── */
+  cards.forEach(function (card) {
+    card.addEventListener('mouseenter', function () {
+      cards.forEach(function (c) {
+        if (c !== card && !c.classList.contains('selected')) {
+          c.style.opacity = '0.88';
+        }
+      });
+    });
+    card.addEventListener('mouseleave', function () {
+      cards.forEach(function (c) {
+        c.style.opacity = '1';
+      });
+    });
+  });
+
+})();
+</script>
+{% endblock %}

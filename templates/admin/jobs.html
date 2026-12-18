@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Manage Jobs – JSP{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+  <h2 class="fw-bold mb-4">Jobs</h2>
+
+  <div class="card border-0 shadow-sm rounded-4">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>ID</th><th>Title</th><th>Company</th><th>Collar</th><th>Location</th>
+            <th>Salary</th><th>Status</th><th>Flagged</th><th>Posted</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for job in jobs %}
+          <tr>
+            <td>{{ job.id }}</td>
+            <td>{{ job.title }}</td>
+            <td>{{ job.company_name }}</td>
+            <td>{{ job.collar }}</td>
+            <td>{{ job.location }}</td>
+            <td>{{ job.salary_range or '—' }}</td>
+            <td>
+              {% if job.is_active %}
+                <span class="badge bg-success">Active</span>
+              {% else %}
+                <span class="badge bg-secondary">Inactive</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if job.is_flagged %}
+                <span class="badge bg-danger">Flagged</span>
+              {% else %}
+                <span class="badge bg-light text-dark">Normal</span>
+              {% endif %}
+            </td>
+            <td>{{ job.posted_at.strftime('%d %b %Y') if job.posted_at else '—' }}</td>
+            <td>
+              <div class="d-flex gap-2 flex-wrap">
+                {% if job.is_flagged %}
+                <form method="POST" action="{{ url_for('admin_bp.unflag_job', job_id=job.id) }}">
+                  <button class="btn btn-sm btn-success" onclick="return confirm('Unflag this job?')">Unflag</button>
+                </form>
+                {% else %}
+                <form method="POST" action="{{ url_for('admin_bp.flag_job', job_id=job.id) }}">
+                  <button class="btn btn-sm btn-warning" onclick="return confirm('Flag this job?')">Flag</button>
+                </form>
+                {% endif %}
+
+                <form method="POST" action="{{ url_for('admin_bp.delete_job', job_id=job.id) }}">
+                  <button class="btn btn-sm btn-danger" onclick="return confirm('Delete this job permanently?')">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="10" class="text-center text-muted py-4">No jobs found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <a href="{{ url_for('admin_bp.dashboard') }}" class="btn btn-outline-secondary mt-3">Back to Dashboard</a>
+</div>
+{% endblock %}

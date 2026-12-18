@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block title %}Post a Job – JSP{% endblock %}
+
+{% block extra_head %}
+<style>
+  .post-job-wrapper{
+    padding:2rem 1rem;
+  }
+
+  .post-job-card{
+    background:#fff;
+    border-radius:20px;
+    border:1px solid var(--jsp-border);
+    box-shadow:var(--shadow-card);
+    overflow:hidden;
+  }
+
+  .post-job-header{
+    background:linear-gradient(135deg,#065f46,#10b981);
+    color:#fff;
+    padding:2rem;
+  }
+
+  .post-job-header h2{
+    font-family:'Sora',sans-serif;
+    font-weight:800;
+    margin-bottom:0.5rem;
+  }
+
+  .section-title{
+    font-size:1rem;
+    font-weight:700;
+    margin-bottom:1rem;
+    color:#0f172a;
+  }
+
+  .form-section{
+    padding:2rem;
+    border-bottom:1px solid var(--jsp-border);
+  }
+
+  .form-section:last-child{
+    border-bottom:none;
+  }
+
+  textarea.form-control{
+    min-height:120px;
+    resize:none;
+  }
+
+  .collar-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:1rem;
+  }
+
+  .collar-option{
+    border:2px solid var(--jsp-border);
+    border-radius:14px;
+    padding:1rem;
+    cursor:pointer;
+    transition:all .2s ease;
+  }
+
+  .collar-option:hover{
+    border-color:var(--jsp-primary);
+    background:var(--jsp-primary-light);
+  }
+
+  .collar-option input{
+    display:none;
+  }
+
+  .collar-option.active{
+    border-color:var(--jsp-primary);
+    background:var(--jsp-primary-light);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container post-job-wrapper">
+
+  <div class="post-job-card">
+
+    <div class="post-job-header">
+      <h2>Post a New Job</h2>
+      <p class="mb-0">
+        Create a job listing and reach the right candidates.
+      </p>
+    </div>
+
+    <form method="POST">
+
+      <!-- Job Details -->
+      <div class="form-section">
+        <div class="section-title">Job Details</div>
+
+        <div class="row g-3">
+
+          <div class="col-md-6">
+            <label class="form-label">Job Title</label>
+            <input type="text"
+                   class="form-control"
+                   name="title"
+                   placeholder="e.g. Data Analyst"
+                   required>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Job Type</label>
+            <select class="form-select" name="job_type">
+              <option>Full Time</option>
+              <option>Part Time</option>
+              <option>Internship</option>
+              <option>Contract</option>
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Salary</label>
+            <input type="text"
+                   class="form-control"
+                   name="salary"
+                   placeholder="₹4 LPA - ₹6 LPA">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Location</label>
+            <input type="text"
+                   class="form-control"
+                   name="location"
+                   placeholder="Patna, Bihar">
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Collar Selection -->
+      <div class="form-section">
+
+        <div class="section-title">Select Collar Type</div>
+
+        <div class="collar-grid">
+
+          <label class="collar-option">
+            <input type="radio" name="collar" value="Blue Collar">
+            <h6>Blue Collar</h6>
+            <small>Technical & Skilled Work</small>
+          </label>
+
+          <label class="collar-option">
+            <input type="radio" name="collar" value="White Collar">
+            <h6>White Collar</h6>
+            <small>Corporate & Office Jobs</small>
+          </label>
+
+          <label class="collar-option">
+            <input type="radio" name="collar" value="Grey Collar">
+            <h6>Grey Collar</h6>
+            <small>Healthcare & Services</small>
+          </label>
+
+          <label class="collar-option">
+            <input type="radio" name="collar" value="Black Collar">
+            <h6>Black Collar</h6>
+            <small>Industrial & Heavy Work</small>
+          </label>
+
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="form-section">
+
+        <div class="section-title">Job Description</div>
+
+        <div class="mb-3">
+          <label class="form-label">Responsibilities</label>
+          <textarea class="form-control"
+                    name="description"
+                    placeholder="Describe the role..."
+                    required></textarea>
+        </div>
+
+        <div>
+          <label class="form-label">Requirements</label>
+          <textarea class="form-control"
+                    name="requirements"
+                    placeholder="Skills, education, experience..."></textarea>
+        </div>
+
+      </div>
+
+      <!-- Submit -->
+      <div class="form-section text-end">
+        <button type="submit" class="btn-jsp-primary" style="width:auto;">
+          <i class="bi bi-send-fill"></i>
+          Publish Job
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
+
+<script>
+  document.querySelectorAll('.collar-option').forEach(option => {
+    option.addEventListener('click', () => {
+      document.querySelectorAll('.collar-option')
+        .forEach(el => el.classList.remove('active'));
+
+      option.classList.add('active');
+    });
+  });
+</script>
+{% endblock %}

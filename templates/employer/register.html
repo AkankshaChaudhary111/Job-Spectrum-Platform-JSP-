@@ -1,0 +1,428 @@
+{% extends "base.html" %}
+
+{% block title %}Register Your Company – JSP{% endblock %}
+
+{% block extra_head %}
+<style>
+  .emp-section-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: #065f46;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--jsp-border);
+  }
+  .pw-strength-track {
+    background: var(--jsp-border);
+    border-radius: 100px;
+    height: 5px;
+    overflow: hidden;
+    margin-bottom: 0.25rem;
+    margin-top: 0.4rem;
+  }
+  #pw-strength-bar {
+    height: 100%;
+    width: 0%;
+    border-radius: 100px;
+    transition: width 0.3s ease, background 0.3s ease;
+  }
+  #pw-strength-label {
+    font-size: 0.74rem;
+    color: var(--jsp-muted);
+    font-weight: 500;
+  }
+  .form-control:focus,
+  .form-select:focus {
+    border-color: #065f46;
+    box-shadow: 0 0 0 3px rgba(6,95,70,0.1);
+  }
+  .btn-emp-primary {
+    background: #065f46;
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-btn);
+    padding: 0.7rem 1.5rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: var(--font-base);
+    width: 100%;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+  }
+  .btn-emp-primary:hover {
+    background: #064e3b;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(6,95,70,0.3);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper" style="align-items:flex-start; padding-top:2rem; padding-bottom:3rem;">
+  <div class="auth-card" style="max-width:680px;">
+
+    <!-- ── Card header ──────────────────────────────────────── -->
+    <div class="auth-card-header"
+         style="background: linear-gradient(135deg, #064e3b 0%, #065f46 100%);">
+      <div class="logo-mark-lg"
+           style="background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.2);">
+        <i class="bi bi-building" style="font-size:1.4rem;"></i>
+      </div>
+      <span class="role-badge role-badge-employer">
+        <i class="bi bi-building-fill"></i> Employer Registration
+      </span>
+      <h2>Register Your Company</h2>
+      <p>Start hiring from 12 Lakh+ verified job seekers on JSP</p>
+    </div>
+
+    <div class="auth-card-body">
+
+      <form method="POST"
+            action="{{ url_for('auth.employer_register') }}"
+            enctype="multipart/form-data"
+            novalidate
+            autocomplete="off"
+            id="empRegForm">
+
+        <!-- ═══════════════════════════════════════════════════
+             SECTION 1 · Company Information
+        ════════════════════════════════════════════════════ -->
+        <div class="emp-section-title">
+          <i class="bi bi-building"></i> Company Information
+        </div>
+
+        <div class="row g-3 mb-3">
+
+          <!-- Company name -->
+          <div class="col-12">
+            <label for="company_name" class="form-label">
+              Company / Organisation Name <span class="req">*</span>
+            </label>
+            <input type="text"
+                   id="company_name"
+                   name="company_name"
+                   class="form-control"
+                   placeholder="e.g. Tata Steel Limited"
+                   value="{{ form_data.company_name if form_data else '' }}"
+                   required
+                   autofocus>
+          </div>
+
+          <!-- Industry type -->
+          <div class="col-md-6">
+            <label for="industry" class="form-label">
+              Industry Type <span class="req">*</span>
+            </label>
+            <select id="industry" name="industry" class="form-select" required>
+              <option value="" disabled
+                {% if not form_data %}selected{% endif %}>
+                — Select industry —
+              </option>
+              {% set industries = [
+                'Manufacturing & Production',
+                'Information Technology',
+                'Construction & Real Estate',
+                'Healthcare & Pharmaceuticals',
+                'Education & Training',
+                'Banking & Finance',
+                'Retail & E-commerce',
+                'Logistics & Supply Chain',
+                'Oil, Gas & Mining',
+                'Agriculture & Food Processing',
+                'Hospitality & Tourism',
+                'Automotive',
+                'Telecommunications',
+                'Government & Public Sector',
+                'NGO / Non-Profit',
+                'Other'
+              ] %}
+              {% for ind in industries %}
+                <option value="{{ ind }}"
+                  {% if form_data and form_data.industry == ind %}selected{% endif %}>
+                  {{ ind }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Website -->
+          <div class="col-md-6">
+            <label for="website" class="form-label">Company Website</label>
+            <div class="input-group">
+              <span class="input-group-text bg-white"
+                    style="border:1.5px solid #e2e8f0; border-right:none; font-size:0.82rem; color:var(--jsp-muted);">
+                https://
+              </span>
+              <input type="text"
+                     id="website"
+                     name="website"
+                     class="form-control border-start-0"
+                     placeholder="www.yourcompany.com"
+                     value="{{ form_data.website if form_data else '' }}">
+            </div>
+          </div>
+
+          <!-- About -->
+          <div class="col-12">
+            <label for="about" class="form-label">About the Company</label>
+            <textarea id="about"
+                      name="about"
+                      class="form-control"
+                      rows="3"
+                      placeholder="Brief description of your company, mission, and the kind of talent you're looking for…">{{ form_data.about if form_data else '' }}</textarea>
+          </div>
+
+          <!-- Company logo -->
+          <div class="col-12">
+            <label class="form-label d-block">
+              Company Logo
+              <small class="text-muted">(JPG / PNG, max 2 MB)</small>
+            </label>
+            <label class="file-upload-zone d-block" style="position:relative;">
+              <i class="bi bi-image" style="color:#065f46;"></i>
+              <strong>Click to upload logo</strong>
+              <p>PNG or JPG, recommended 200×200 px</p>
+              <input type="file"
+                     name="company_logo"
+                     accept=".jpg,.jpeg,.png,.webp"
+                     style="display:none;">
+            </label>
+          </div>
+
+        </div><!-- /row company -->
+
+        <!-- ═══════════════════════════════════════════════════
+             SECTION 2 · Contact & Location
+        ════════════════════════════════════════════════════ -->
+        <div class="emp-section-title mt-2">
+          <i class="bi bi-geo-alt"></i> Contact &amp; Location
+        </div>
+
+        <div class="row g-3 mb-3">
+
+          <!-- Email -->
+          <div class="col-md-6">
+            <label for="email" class="form-label">
+              Official Email Address <span class="req">*</span>
+            </label>
+            <input type="email"
+                   id="email"
+                   name="email"
+                   class="form-control"
+                   placeholder="hr@yourcompany.com"
+                   value="{{ form_data.email if form_data else '' }}"
+                   required
+                   autocomplete="email">
+          </div>
+
+          <!-- Phone -->
+          <div class="col-md-6">
+            <label for="phone" class="form-label">
+              Contact Number <span class="req">*</span>
+            </label>
+            <input type="tel"
+                   id="phone"
+                   name="phone"
+                   class="form-control"
+                   placeholder="+91 98765 43210"
+                   value="{{ form_data.phone if form_data else '' }}"
+                   required>
+          </div>
+
+          <!-- City -->
+          <div class="col-md-4">
+            <label for="city" class="form-label">City</label>
+            <input type="text"
+                   id="city"
+                   name="city"
+                   class="form-control"
+                   placeholder="Mumbai"
+                   value="{{ form_data.city if form_data else '' }}">
+          </div>
+
+          <!-- State -->
+          <div class="col-md-4">
+            <label for="state" class="form-label">State</label>
+            <input type="text"
+                   id="state"
+                   name="state"
+                   class="form-control"
+                   placeholder="Maharashtra"
+                   value="{{ form_data.state if form_data else '' }}">
+          </div>
+
+          <!-- PIN -->
+          <div class="col-md-4">
+            <label for="pin" class="form-label">PIN Code</label>
+            <input type="text"
+                   id="pin"
+                   name="pin"
+                   class="form-control"
+                   placeholder="400001"
+                   maxlength="6"
+                   value="{{ form_data.pin if form_data else '' }}">
+          </div>
+
+          <!-- Full address -->
+          <div class="col-12">
+            <label for="address" class="form-label">
+              Registered Address <span class="req">*</span>
+            </label>
+            <textarea id="address"
+                      name="address"
+                      class="form-control"
+                      rows="2"
+                      required
+                      placeholder="Building, Street, Area, City, State – PIN">{{ form_data.address if form_data else '' }}</textarea>
+          </div>
+
+        </div><!-- /row contact -->
+
+        <!-- ═══════════════════════════════════════════════════
+             SECTION 3 · Account Security
+        ════════════════════════════════════════════════════ -->
+        <div class="emp-section-title mt-2">
+          <i class="bi bi-shield-lock"></i> Account Security
+        </div>
+
+        <div class="row g-3 mb-4">
+
+          <!-- Password -->
+          <div class="col-md-6">
+            <label for="password" class="form-label">
+              Password <span class="req">*</span>
+            </label>
+            <div class="input-group">
+              <input type="password"
+                     id="password"
+                     name="password"
+                     class="form-control"
+                     placeholder="Create a strong password"
+                     required
+                     autocomplete="new-password">
+              <button type="button"
+                      class="btn-pw-toggle"
+                      aria-label="Show password">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+            <div class="pw-strength-track">
+              <div id="pw-strength-bar"></div>
+            </div>
+            <span id="pw-strength-label"></span>
+            <div class="form-text mt-1">
+              Min. 8 chars · uppercase · lowercase · number · special character
+            </div>
+          </div>
+
+          <!-- Confirm password -->
+          <div class="col-md-6">
+            <label for="confirm_password" class="form-label">
+              Confirm Password <span class="req">*</span>
+            </label>
+            <div class="input-group">
+              <input type="password"
+                     id="confirm_password"
+                     name="confirm_password"
+                     class="form-control"
+                     placeholder="Re-enter your password"
+                     required
+                     autocomplete="new-password">
+              <button type="button"
+                      class="btn-pw-toggle"
+                      aria-label="Show confirm password">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+            <div id="pw-match-msg" class="form-text mt-1"></div>
+          </div>
+
+        </div><!-- /row security -->
+
+        <!-- ── Terms ─────────────────────────────────────────── -->
+        <div class="form-check mb-4">
+          <input class="form-check-input"
+                 type="checkbox"
+                 id="agree_terms"
+                 name="agree_terms"
+                 required>
+          <label class="form-check-label" for="agree_terms">
+            I confirm this is a legitimate organisation and I agree to the
+            <a href="#" target="_blank" style="color:#065f46;">Terms of Use</a>
+            and
+            <a href="#" target="_blank" style="color:#065f46;">Employer Guidelines</a>
+            <span class="req">*</span>
+          </label>
+        </div>
+
+        <!-- ── Submit ─────────────────────────────────────────── -->
+        <button type="submit"
+                class="btn-emp-primary mb-3"
+                id="emp-submit-btn">
+          <i class="bi bi-building-add"></i>
+          Register My Company
+        </button>
+
+        <!-- ── Already registered ─────────────────────────────── -->
+        <p class="text-center mb-0" style="font-size:0.875rem; color:#374151;">
+          Already registered?
+          <a href="{{ url_for('auth.employer_login') }}"
+             style="font-weight:600; color:#065f46;">
+            Sign in to Employer Portal
+          </a>
+        </p>
+
+      </form>
+    </div><!-- /.auth-card-body -->
+  </div><!-- /.auth-card -->
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+  /* ── Password match indicator ───────────────────────────── */
+  var pw  = document.getElementById('password');
+  var cpw = document.getElementById('confirm_password');
+  var msg = document.getElementById('pw-match-msg');
+
+  function checkMatch() {
+    if (!cpw.value) { msg.textContent = ''; return; }
+    if (pw.value === cpw.value) {
+      msg.textContent = '✓ Passwords match';
+      msg.style.color = 'var(--jsp-success)';
+    } else {
+      msg.textContent = '✗ Passwords do not match';
+      msg.style.color = 'var(--jsp-danger)';
+    }
+  }
+  if (pw && cpw) {
+    pw.addEventListener('input',  checkMatch);
+    cpw.addEventListener('input', checkMatch);
+  }
+
+  /* ── Block submit on mismatch ───────────────────────────── */
+  var form = document.getElementById('empRegForm');
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      if (pw.value !== cpw.value) {
+        e.preventDefault();
+        cpw.focus();
+        msg.textContent = '✗ Passwords do not match';
+        msg.style.color = 'var(--jsp-danger)';
+      }
+    });
+  }
+
+});
+</script>
+{% endblock %}

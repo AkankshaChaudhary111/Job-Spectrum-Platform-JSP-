@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+{% block title %}My Profile – JSP{% endblock %}
+
+{% block extra_head %}
+<style>
+body { background:#f1f5f9; }
+.dash-wrapper { display:flex; min-height:calc(100vh - 70px - 58px); }
+.dash-sidebar {
+  width:240px;flex-shrink:0;background:#fff;
+  border-right:1px solid #e2e8f0;padding:1.5rem 0;
+  position:sticky;top:70px;height:calc(100vh - 70px);overflow-y:auto;
+}
+.sidebar-user { padding:0 1.25rem 1.25rem;border-bottom:1px solid #f1f5f9;margin-bottom:0.75rem; }
+.sidebar-avatar {
+  width:48px;height:48px;border-radius:50%;
+  background:linear-gradient(135deg,#1a56db,#7c3aed);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:1rem;color:#fff;margin-bottom:0.6rem;
+}
+.sidebar-name { font-size:0.875rem;font-weight:700;color:#0f172a; }
+.sidebar-section-label {
+  font-size:0.67rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:0.1em;color:#94a3b8;padding:0.8rem 1.25rem 0.3rem;
+}
+.sidebar-link {
+  display:flex;align-items:center;gap:0.65rem;padding:0.55rem 1.25rem;
+  font-size:0.875rem;font-weight:500;color:#475569;
+  text-decoration:none;transition:all 0.15s;border-left:3px solid transparent;
+}
+.sidebar-link:hover { background:#f8fafc;color:#1a56db; }
+.sidebar-link.active { background:#eff6ff;color:#1a56db;border-left-color:#1a56db;font-weight:600; }
+.sidebar-link i { font-size:1rem;flex-shrink:0; }
+.dash-main { flex:1;padding:1.75rem 1.5rem; }
+.page-title { font-family:'Sora',sans-serif;font-size:1.35rem;font-weight:800;color:#0f172a;margin-bottom:1.5rem; }
+.profile-card {
+  background:#fff;border:1px solid #e2e8f0;border-radius:16px;
+  overflow:hidden;margin-bottom:1.25rem;
+}
+.profile-card-header {
+  background:linear-gradient(135deg,#0d1b3e,#1a56db);
+  padding:1.5rem 1.75rem;display:flex;align-items:center;gap:1.25rem;
+}
+.profile-avatar-lg {
+  width:64px;height:64px;border-radius:50%;
+  background:rgba(255,255,255,0.2);border:3px solid rgba(255,255,255,0.35);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:1.4rem;color:#fff;flex-shrink:0;
+}
+.profile-card-header h2 { font-family:'Sora',sans-serif;font-size:1.2rem;font-weight:700;color:#fff;margin-bottom:0.2rem; }
+.profile-card-header p { color:rgba(255,255,255,0.65);font-size:0.85rem;margin:0; }
+.profile-card-body { padding:1.75rem; }
+.section-divider {
+  font-size:0.72rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:0.09em;color:#1a56db;display:flex;align-items:center;
+  gap:0.5rem;margin:1.5rem 0 1rem;padding-bottom:0.5rem;
+  border-bottom:1px solid #e2e8f0;
+}
+.form-label { font-size:0.85rem;font-weight:600;color:#374151;margin-bottom:0.3rem; }
+.form-control,.form-select {
+  border:1.5px solid #e2e8f0;border-radius:9px;
+  font-size:0.875rem;padding:0.55rem 0.85rem;transition:all 0.2s;
+}
+.form-control:focus,.form-select:focus {
+  border-color:#1a56db;box-shadow:0 0 0 3px rgba(26,86,219,0.1);
+}
+.form-text { font-size:0.75rem;color:#94a3b8; }
+.btn-save-profile {
+  background:#1a56db;color:#fff;border:none;border-radius:10px;
+  padding:0.7rem 2rem;font-size:0.9rem;font-weight:700;
+  cursor:pointer;transition:all 0.2s;display:inline-flex;
+  align-items:center;gap:0.5rem;
+}
+.btn-save-profile:hover { background:#1141a3;transform:translateY(-1px); }
+@media(max-width:900px) { .dash-sidebar { display:none; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-wrapper">
+
+  <aside class="dash-sidebar">
+
+    <div class="sidebar-user">
+
+      {% if current_user.photo %}
+        <img src="{{ url_for('static', filename=current_user.photo) }}"
+             width="48"
+             height="48"
+             class="rounded-circle border object-fit-cover mb-2">
+      {% else %}
+        <div class="sidebar-avatar">
+          {{ current_user.full_name[0].upper() }}
+        </div>
+      {% endif %}
+
+      <div class="sidebar-name">
+        {{ current_user.full_name }}
+      </div>
+
+    </div>
+
+    <div class="sidebar-section-label">Main</div>
+
+    <a href="{{ url_for('seeker.dashboard') }}" class="sidebar-link">
+      <i class="bi bi-grid-1x2-fill"></i>
+      Dashboard
+    </a>
+
+    <a href="{{ url_for('seeker.profile') }}" class="sidebar-link active">
+      <i class="bi bi-person-circle"></i>
+      Profile
+    </a>
+
+    <a href="{{ url_for('auth.logout') }}" class="sidebar-link">
+      <i class="bi bi-box-arrow-right"></i>
+      Logout
+    </a>
+
+  </aside>
+
+  <main class="dash-main">
+
+    <div class="page-title">
+      <i class="bi bi-person-circle" style="color:#1a56db;margin-right:8px;"></i>
+      My Profile
+    </div>
+
+    <div class="profile-card">
+
+      <div class="profile-card-header">
+
+        {% if current_user.photo %}
+          <img src="{{ url_for('static', filename=current_user.photo) }}"
+               width="64"
+               height="64"
+               class="rounded-circle border object-fit-cover">
+        {% else %}
+          <div class="profile-avatar-lg">
+            {{ current_user.full_name[0].upper() }}
+          </div>
+        {% endif %}
+
+        <div>
+          <h2>{{ current_user.full_name }}</h2>
+          <p>
+            {{ current_user.email }}
+            ·
+            {{ current_user.collar or 'Collar not set' }}
+          </p>
+        </div>
+
+      </div>
+
+      <div class="profile-card-body">
+
+        <form method="POST"
+              action="{{ url_for('seeker.profile') }}"
+              enctype="multipart/form-data">
+
+          <div class="section-divider">
+            <i class="bi bi-person"></i>
+            Personal Information
+          </div>
+
+          <div class="row g-3">
+
+            <div class="col-md-6">
+              <label class="form-label">Full Name</label>
+              <input type="text"
+                     name="full_name"
+                     class="form-control"
+                     value="{{ current_user.full_name }}">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Phone</label>
+              <input type="text"
+                     name="phone"
+                     class="form-control"
+                     value="{{ current_user.phone }}">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">City</label>
+              <input type="text"
+                     name="city"
+                     class="form-control"
+                     value="{{ current_user.city or '' }}">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">State</label>
+              <input type="text"
+                     name="state"
+                     class="form-control"
+                     value="{{ current_user.state or '' }}">
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Skills</label>
+              <input type="text"
+                     name="skills"
+                     class="form-control"
+                     value="{{ current_user.skills or '' }}">
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Experience Details</label>
+              <textarea name="experience_detail"
+                        class="form-control"
+                        rows="4">{{ current_user.experience_detail or '' }}</textarea>
+            </div>
+
+          </div>
+
+          <div class="section-divider">
+            <i class="bi bi-file-earmark-arrow-up"></i>
+            Upload Documents
+          </div>
+
+          <div class="row g-3">
+
+            <div class="col-md-6">
+              <label class="form-label">Resume</label>
+              <input type="file" name="resume" class="form-control" accept=".pdf,.doc,.docx">
+              {% if current_user.resume %}
+                <a href="{{ url_for('static', filename=current_user.resume) }}"
+                   target="_blank"
+                   class="form-text d-block">
+                  View Current Resume
+                </a>
+              {% endif %}
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Profile Photo</label>
+              <input type="file" name="photo" class="form-control" accept=".jpg,.jpeg,.png">
+              {% if current_user.photo %}
+                <a href="{{ url_for('static', filename=current_user.photo) }}"
+                   target="_blank"
+                   class="form-text d-block">
+                  View Current Photo
+                </a>
+              {% endif %}
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">10th Marksheet</label>
+              <input type="file" name="tenth_marksheet" class="form-control" accept=".pdf,.jpg,.jpeg,.png">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">12th Marksheet</label>
+              <input type="file" name="twelfth_marksheet" class="form-control" accept=".pdf,.jpg,.jpeg,.png">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">College Transcript / Marksheet</label>
+              <input type="file" name="transcript" class="form-control" accept=".pdf,.jpg,.jpeg,.png">
+              {% if current_user.transcript %}
+                <a href="{{ url_for('static', filename=current_user.transcript) }}"
+                   target="_blank"
+                   class="form-text d-block">
+                  View Current Transcript
+                </a>
+              {% endif %}
+            </div>
+
+          </div>
+
+          <div style="margin-top:1.75rem;">
+            <button type="submit" class="btn-save-profile">
+              <i class="bi bi-check-circle-fill"></i>
+              Save Profile
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+
+  </main>
+</div>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Candidate Profile – JSP{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+
+    <div class="card-body p-4">
+
+      <div class="d-flex align-items-center gap-4 flex-wrap">
+
+        <img src="{{ url_for('static', filename=candidate.photo) if candidate.photo else 'https://via.placeholder.com/120' }}"
+             width="120"
+             height="120"
+             class="rounded-circle border object-fit-cover">
+
+        <div>
+
+          <h2 style="font-family:'Sora',sans-serif;font-weight:800;">
+            {{ candidate.full_name }}
+          </h2>
+
+          <p class="text-muted mb-1">
+            {{ candidate.email }}
+          </p>
+
+          <p class="text-muted mb-1">
+            {{ candidate.phone }}
+          </p>
+
+          <span class="badge bg-primary">
+            {{ candidate.collar }}
+          </span>
+
+        </div>
+
+      </div>
+
+      <hr class="my-4">
+
+      <div class="row g-4">
+
+        <div class="col-md-6">
+          <h5>Qualification</h5>
+          <p>{{ candidate.qualification }}</p>
+        </div>
+
+        <div class="col-md-6">
+          <h5>Experience</h5>
+          <p>{{ candidate.experience_years }} years</p>
+        </div>
+
+        <div class="col-md-12">
+          <h5>Skills</h5>
+          <p>{{ candidate.skills }}</p>
+        </div>
+
+        <div class="col-md-12">
+          <h5>About Candidate</h5>
+          <p>{{ candidate.experience_detail }}</p>
+        </div>
+
+      </div>
+
+      <div class="mt-4 d-flex gap-3 flex-wrap">
+
+        {% if candidate.resume %}
+        <a href="{{ url_for('static', filename=candidate.resume) }}"
+           target="_blank"
+           class="btn btn-primary rounded-pill">
+          <i class="bi bi-file-earmark-pdf"></i>
+          View Resume
+        </a>
+        {% endif %}
+
+        {% if candidate.photo %}
+<a href="{{ url_for('static', filename=candidate.photo) }}"
+   target="_blank"
+   class="btn btn-outline-secondary rounded-pill">
+  <i class="bi bi-image"></i>
+  View Photo
+</a>
+{% endif %}
+
+{% if candidate.transcript %}
+<a href="{{ url_for('static', filename=candidate.transcript) }}"
+   target="_blank"
+   class="btn btn-outline-info rounded-pill">
+  <i class="bi bi-file-earmark"></i>
+  View Transcript
+</a>
+{% endif %}
+
+{% if candidate.tenth_marksheet_path is defined and candidate.tenth_marksheet_path %}
+<a href="{{ url_for('static', filename=candidate.tenth_marksheet_path) }}"
+   target="_blank"
+   class="btn btn-outline-dark rounded-pill">
+  <i class="bi bi-file-earmark"></i>
+  10th Marksheet
+</a>
+{% endif %}
+
+{% if candidate.twelfth_marksheet_path is defined and candidate.twelfth_marksheet_path %}
+<a href="{{ url_for('static', filename=candidate.twelfth_marksheet_path) }}"
+   target="_blank"
+   class="btn btn-outline-dark rounded-pill">
+  <i class="bi bi-file-earmark"></i>
+  12th Marksheet
+</a>
+{% endif %}
+
+        <a href="{{ url_for('employer.dashboard') }}"
+           class="btn btn-outline-secondary rounded-pill">
+          Back to Dashboard
+        </a>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

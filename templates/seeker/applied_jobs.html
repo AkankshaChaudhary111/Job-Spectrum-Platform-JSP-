@@ -1,0 +1,322 @@
+{% extends "base.html" %}
+{% block title %}Applied Jobs – JSP{% endblock %}
+
+{% block extra_head %}
+<style>
+body {
+  background:#f1f5f9;
+}
+
+.dash-wrapper {
+  display:flex;
+  min-height:calc(100vh - 70px - 58px);
+}
+
+.dash-sidebar {
+  width:240px;
+  flex-shrink:0;
+  background:#fff;
+  border-right:1px solid #e2e8f0;
+  padding:1.5rem 0;
+}
+
+.sidebar-user {
+  padding:0 1.25rem 1.25rem;
+  border-bottom:1px solid #f1f5f9;
+  margin-bottom:0.75rem;
+}
+
+.sidebar-avatar {
+  width:48px;
+  height:48px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#1a56db,#7c3aed);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:800;
+  color:#fff;
+  margin-bottom:0.6rem;
+}
+
+.sidebar-name {
+  font-size:0.875rem;
+  font-weight:700;
+  color:#0f172a;
+}
+
+.sidebar-section-label {
+  font-size:0.67rem;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:0.1em;
+  color:#94a3b8;
+  padding:0.8rem 1.25rem 0.3rem;
+}
+
+.sidebar-link {
+  display:flex;
+  align-items:center;
+  gap:0.65rem;
+  padding:0.55rem 1.25rem;
+  font-size:0.875rem;
+  font-weight:500;
+  color:#475569;
+  text-decoration:none;
+  border-left:3px solid transparent;
+}
+
+.sidebar-link:hover {
+  background:#f8fafc;
+  color:#1a56db;
+}
+
+.sidebar-link.active {
+  background:#eff6ff;
+  color:#1a56db;
+  border-left-color:#1a56db;
+  font-weight:600;
+}
+
+.dash-main {
+  flex:1;
+  padding:1.75rem 1.5rem;
+}
+
+.page-title {
+  font-family:'Sora',sans-serif;
+  font-size:1.35rem;
+  font-weight:800;
+  color:#0f172a;
+  margin-bottom:1.5rem;
+}
+
+.table-card {
+  background:#fff;
+  border:1px solid #e2e8f0;
+  border-radius:16px;
+  overflow:hidden;
+}
+
+.table-card-header {
+  padding:1rem 1.5rem;
+  border-bottom:1px solid #f1f5f9;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.table-card-header h3 {
+  margin:0;
+  font-size:1rem;
+  font-weight:700;
+}
+
+.status-badge {
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:0.25rem 0.75rem;
+  border-radius:100px;
+  font-size:0.72rem;
+  font-weight:700;
+}
+
+.status-pending {
+  background:#fef3c7;
+  color:#92400e;
+}
+
+.status-reviewed {
+  background:#dbeafe;
+  color:#1e40af;
+}
+
+.status-shortlisted {
+  background:#dcfce7;
+  color:#166534;
+}
+
+.status-rejected {
+  background:#fee2e2;
+  color:#991b1b;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-wrapper">
+
+  <aside class="dash-sidebar">
+
+    <div class="sidebar-user">
+      <div class="sidebar-avatar">
+        {{ current_user.full_name[0].upper() }}
+      </div>
+
+      <div class="sidebar-name">
+        {{ current_user.full_name }}
+      </div>
+    </div>
+
+    <div class="sidebar-section-label">Main</div>
+
+    <a href="{{ url_for('seeker.dashboard') }}"
+       class="sidebar-link">
+      <i class="bi bi-grid-1x2-fill"></i>
+      Dashboard
+    </a>
+
+    <a href="{{ url_for('seeker.profile') }}"
+       class="sidebar-link">
+      <i class="bi bi-person-circle"></i>
+      Profile
+    </a>
+
+    <a href="{{ url_for('seeker.applied_jobs') }}"
+       class="sidebar-link active">
+      <i class="bi bi-send-fill"></i>
+      Applied Jobs
+    </a>
+
+    <a href="{{ url_for('auth.logout') }}"
+       class="sidebar-link">
+      <i class="bi bi-box-arrow-right"></i>
+      Logout
+    </a>
+
+  </aside>
+
+  <main class="dash-main">
+
+    <div class="page-title">
+      <i class="bi bi-send-fill"
+         style="color:#1a56db;margin-right:8px;"></i>
+      My Applications
+    </div>
+
+    <div class="table-card">
+
+      <div class="table-card-header">
+        <h3>All Applications</h3>
+
+        <span style="font-size:0.8rem;
+                     background:#f1f5f9;
+                     color:#64748b;
+                     padding:0.2rem 0.7rem;
+                     border-radius:100px;
+                     font-weight:600;">
+          {{ applications|length }} total
+        </span>
+      </div>
+
+      {% if applications %}
+
+      <div class="table-responsive">
+
+        <table class="table table-borderless mb-0">
+
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Job Title</th>
+              <th>Company</th>
+              <th>Location</th>
+              <th>Salary</th>
+              <th>Collar</th>
+              <th>Status</th>
+              <th>Applied On</th>
+              <th>Last Updated</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            {% for app in applications %}
+
+            <tr>
+
+              <td>{{ loop.index }}</td>
+
+              <td>
+                <strong>
+                  {{ app.job.title if app.job else '—' }}
+                </strong>
+              </td>
+
+              <td>
+                {{ app.job.company_name if app.job else '—' }}
+              </td>
+
+              <td>
+                {{ app.job.location if app.job else '—' }}
+              </td>
+
+              <td>
+                {{ app.job.salary_range if app.job and app.job.salary_range else 'Not disclosed' }}
+              </td>
+
+              <td>
+                {{ app.job.collar if app.job else '—' }}
+              </td>
+
+              <td>
+                <span class="status-badge status-{{ app.status.lower() }}">
+
+                  {% if app.status == 'pending' %}
+                    <i class="bi bi-clock"></i>
+                  {% elif app.status == 'reviewed' %}
+                    <i class="bi bi-eye-fill"></i>
+                  {% elif app.status == 'shortlisted' %}
+                    <i class="bi bi-star-fill"></i>
+                  {% elif app.status == 'rejected' %}
+                    <i class="bi bi-x-circle-fill"></i>
+                  {% endif %}
+
+                  {{ app.status }}
+
+                </span>
+              </td>
+
+              <td>
+                {{ app.applied_at.strftime('%d %b %Y') if app.applied_at else '—' }}
+              </td>
+
+              <td>
+                {{ app.updated_at.strftime('%d %b %Y') if app.updated_at is defined and app.updated_at else '—' }}
+              </td>
+
+            </tr>
+
+            {% endfor %}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      {% else %}
+
+      <div style="padding:3rem;text-align:center;">
+
+        <i class="bi bi-send"
+           style="font-size:2.5rem;color:#cbd5e1;"></i>
+
+        <h4 style="margin-top:1rem;">
+          No applications yet
+        </h4>
+
+        <p style="color:#94a3b8;">
+          You haven't applied to any jobs yet.
+        </p>
+
+      </div>
+
+      {% endif %}
+
+    </div>
+
+  </main>
+</div>
+{% endblock %}

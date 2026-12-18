@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Activity Logs – JSP{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+  <h2 class="fw-bold mb-4">Activity Logs</h2>
+
+  <div class="card border-0 shadow-sm rounded-4">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>ID</th><th>Admin</th><th>Action</th><th>Target Type</th><th>Target ID</th><th>Description</th><th>Timestamp</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in logs %}
+          <tr>
+            <td>{{ log.id }}</td>
+            <td>{{ log.admin.email if log.admin else '—' }}</td>
+            <td><span class="badge bg-dark">{{ log.action }}</span></td>
+            <td>{{ log.target_type or '—' }}</td>
+            <td>{{ log.target_id or '—' }}</td>
+            <td>{{ log.detail or '—' }}</td>
+            <td>{{ log.timestamp.strftime('%d %b %Y, %I:%M %p') if log.timestamp else '—' }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No activity logs found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <a href="{{ url_for('admin_bp.dashboard') }}" class="btn btn-outline-secondary mt-3">Back to Dashboard</a>
+</div>
+{% endblock %}

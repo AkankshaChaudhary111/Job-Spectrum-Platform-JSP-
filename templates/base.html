@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}JSP - Job Spectrum Platform{% endblock %}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root{
+            --jsp-primary:#1a56db;
+            --jsp-primary-dark:#1141a3;
+            --jsp-accent:#f59e0b;
+            --jsp-dark:#0d1b3e;
+            --jsp-surface:#f8fafc;
+            --jsp-border:#e2e8f0;
+            --jsp-muted:#64748b;
+        }
+
+        body{
+            font-family:'Inter',sans-serif;
+            background:var(--jsp-surface);
+            min-height:100vh;
+            display:flex;
+            flex-direction:column;
+        }
+
+        main{
+            flex:1;
+        }
+
+        h1,h2,h3,h4,h5,h6{
+            font-family:'Sora',sans-serif;
+        }
+
+        .jsp-navbar{
+            background:#fff;
+            border-bottom:1px solid var(--jsp-border);
+            padding:12px 0;
+        }
+
+        .jsp-logo{
+            width:40px;
+            height:40px;
+            background:linear-gradient(135deg,var(--jsp-primary),#7c3aed);
+            border-radius:10px;
+            color:#fff;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            font-weight:700;
+        }
+
+        .navbar-brand{
+            font-weight:700;
+            display:flex;
+            align-items:center;
+            gap:10px;
+        }
+
+        .nav-link-pill{
+            border:1px solid var(--jsp-border);
+            border-radius:10px;
+            padding:8px 15px;
+            text-decoration:none;
+            color:var(--jsp-muted);
+            transition:.2s;
+        }
+
+        .nav-link-pill:hover{
+            color:var(--jsp-primary);
+            border-color:var(--jsp-primary);
+        }
+
+        .flash-container{
+            margin-top:15px;
+        }
+
+        .auth-wrapper{
+            min-height:80vh;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            padding:30px 15px;
+        }
+
+        .auth-card{
+            width:100%;
+            max-width:700px;
+            background:#fff;
+            border-radius:18px;
+            box-shadow:0 5px 20px rgba(0,0,0,.08);
+            overflow:hidden;
+        }
+
+        .auth-card-header{
+            background:linear-gradient(135deg,var(--jsp-dark),var(--jsp-primary));
+            color:white;
+            text-align:center;
+            padding:30px;
+        }
+
+        .auth-card-body{
+            padding:30px;
+        }
+
+        .form-control,
+        .form-select{
+            border-radius:10px;
+        }
+
+        .btn-jsp-primary{
+            background:var(--jsp-primary);
+            color:white;
+            border:none;
+            border-radius:10px;
+            padding:10px;
+            width:100%;
+            font-weight:600;
+        }
+
+        .btn-jsp-primary:hover{
+            background:var(--jsp-primary-dark);
+            color:white;
+        }
+
+        footer{
+            background:#fff;
+            border-top:1px solid var(--jsp-border);
+            text-align:center;
+            padding:15px;
+            color:var(--jsp-muted);
+        }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+
+<nav class="navbar jsp-navbar">
+    <div class="container">
+
+        <a class="navbar-brand" href="/">
+            <div class="jsp-logo">JSP</div>
+            Job Spectrum Platform
+        </a>
+
+        <div class="d-flex gap-2">
+
+            {% if current_user.is_authenticated %}
+
+                <a href="{{ url_for('auth.logout') }}" class="nav-link-pill">
+                    Logout
+                </a>
+
+            {% else %}
+
+                <a href="{{ url_for('auth.login') }}" class="nav-link-pill">
+                    Seeker Login
+                </a>
+
+                <a href="{{ url_for('auth.employer_login') }}" class="nav-link-pill">
+                    Employer Login
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="container flash-container">
+            {% for category,message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show">
+                    {{ message }}
+                    <button class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+<main>
+    {% block content %}
+    {% endblock %}
+</main>
+
+<footer>
+    © 2026 JSP - Job Spectrum Platform |
+    <a href="{{ url_for('auth.admin_login') }}">
+    Admin Login
+</a>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+{% block extra_scripts %}{% endblock %}
+
+</body>
+</html>

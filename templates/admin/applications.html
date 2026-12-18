@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Applications – JSP{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+  <h2 class="fw-bold mb-4">Applications</h2>
+
+  <div class="card border-0 shadow-sm rounded-4">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>ID</th><th>Job Title</th><th>Applicant</th><th>Employer</th><th>Status</th><th>Applied Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for app in applications %}
+          <tr>
+            <td>{{ app.id }}</td>
+            <td>{{ app.job.title if app.job else '—' }}</td>
+            <td>{{ app.user.full_name if app.user else '—' }}</td>
+            <td>{{ app.employer.company_name if app.employer else '—' }}</td>
+            <td><span class="badge bg-primary">{{ app.status }}</span></td>
+            <td>{{ app.applied_at.strftime('%d %b %Y') if app.applied_at else '—' }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No applications found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <a href="{{ url_for('admin_bp.dashboard') }}" class="btn btn-outline-secondary mt-3">Back to Dashboard</a>
+</div>
+{% endblock %}

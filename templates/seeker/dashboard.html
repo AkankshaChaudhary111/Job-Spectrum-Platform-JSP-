@@ -1,0 +1,458 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard – JSP{% endblock %}
+
+{% block extra_head %}
+<style>
+  .dashboard-wrapper {
+    min-height: calc(100vh - 70px);
+    background: #f8fafc;
+    padding: 2rem 1rem;
+  }
+
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 1.5rem;
+  }
+
+  .dashboard-sidebar {
+    background: #ffffff;
+    border-radius: 18px;
+    border: 1px solid #e2e8f0;
+    padding: 1.5rem;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+    height: fit-content;
+  }
+
+  .dashboard-main {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .profile-box {
+    text-align: center;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 1.5rem;
+  }
+
+  .profile-avatar {
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1a56db, #7c3aed);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin: 0 auto 1rem;
+  }
+
+  .profile-name {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+    color: #0f172a;
+  }
+
+  .profile-role {
+    font-size: 0.82rem;
+    color: #64748b;
+  }
+
+  .sidebar-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.8rem 1rem;
+    border-radius: 12px;
+    text-decoration: none;
+    color: #334155;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: 0.2s ease;
+  }
+
+  .sidebar-link:hover,
+  .sidebar-link.active {
+    background: #1a56db;
+    color: #fff;
+  }
+
+  .welcome-card {
+    background: linear-gradient(135deg, #0f172a, #1a56db);
+    border-radius: 20px;
+    padding: 2rem;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .welcome-card h2 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 0.6rem;
+  }
+
+  .welcome-card p {
+    color: rgba(255,255,255,0.78);
+    max-width: 620px;
+    margin-bottom: 0;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 1rem;
+  }
+
+  .stat-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 1.4rem;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 3px 18px rgba(0,0,0,0.05);
+  }
+
+  .stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: #dbeafe;
+    color: #1d4ed8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+    font-size: 1.2rem;
+  }
+
+  .stat-number {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  .stat-label {
+    font-size: 0.82rem;
+    color: #64748b;
+  }
+
+  .jobs-card {
+    background: #fff;
+    border-radius: 18px;
+    border: 1px solid #e2e8f0;
+    padding: 1.5rem;
+    box-shadow: 0 3px 20px rgba(0,0,0,0.05);
+  }
+.jobs-card h3 {
+    font-size: 1.2rem;
+    font-weight: 800;
+    margin-bottom: 1.2rem;
+  }
+.job-item {
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    transition: 0.2s ease;
+  }
+
+  .job-item:hover {
+    border-color: #1a56db;
+    transform: translateY(-2px);
+  }
+
+  .job-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .job-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .job-company {
+    font-size: 0.85rem;
+    color: #64748b;
+  }
+
+  .job-badge {
+    background: #dbeafe;
+    color: #1d4ed8;
+    padding: 0.3rem 0.8rem;
+    border-radius: 100px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .job-meta {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 0.8rem;
+    font-size: 0.8rem;
+    color: #64748b;
+  }
+
+  @media (max-width: 992px) {
+    .dashboard-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .stats-grid {
+      grid-template-columns: repeat(2,1fr);
+    }
+  }
+
+  @media (max-width: 576px) {
+    .stats-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .welcome-card h2 {
+      font-size: 1.5rem;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+
+  <div class="dashboard-grid">
+
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+
+      <div class="profile-box">
+        <div class="profile-avatar">
+          {{ current_user.full_name[0] }}
+        </div>
+
+        <div class="profile-name">
+          {{ current_user.full_name }}
+        </div>
+
+        <div class="profile-role">
+          {{ current_user.collar }}
+        </div>
+      </div>
+
+      <div class="sidebar-menu">
+
+        <a href="{{ url_for('seeker.dashboard') }}"
+           class="sidebar-link active">
+          <i class="bi bi-grid-fill"></i>
+          Dashboard
+        </a>
+
+        <a href="{{ url_for('seeker.profile') }}"
+           class="sidebar-link">
+          <i class="bi bi-person-fill"></i>
+          My Profile
+        </a>
+
+        <a href="{{ url_for('seeker.applied_jobs') }}"
+           class="sidebar-link">
+          <i class="bi bi-briefcase-fill"></i>
+          Applied Jobs
+        </a>
+
+        <a href="{{ url_for('seeker.saved_jobs') }}"
+           class="sidebar-link">
+          <i class="bi bi-bookmark-fill"></i>
+          Saved Jobs
+        </a>
+
+        <a href="{{ url_for('seeker.notifications') }}"
+           class="sidebar-link">
+          <i class="bi bi-bell-fill"></i>
+          Notifications
+        </a>
+
+        <a href="{{ url_for('auth.logout') }}"
+           class="sidebar-link">
+          <i class="bi bi-box-arrow-right"></i>
+          Logout
+        </a>
+
+      </div>
+
+    </aside>
+
+    <!-- Main -->
+    <section class="dashboard-main">
+
+      <!-- Welcome -->
+      <div class="welcome-card">
+
+        <h2>
+          Welcome back,
+          {{ current_user.full_name.split()[0] }} 👋
+        </h2>
+
+        <p>
+          Here are the latest opportunities recommended for your
+          selected collar category.
+        </p>
+
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="bi bi-briefcase-fill"></i>
+          </div>
+          <div class="stat-number">{{ stats.total_applied }}</div>
+          <div class="stat-label">Applied Jobs</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="bi bi-bookmark-fill"></i>
+          </div>
+          <div class="stat-number">{{ stats.total_saved }}</div>
+          <div class="stat-label">Saved Jobs</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="bi bi-bell-fill"></i>
+          </div>
+          <div class="stat-number">{{ stats.unread_notifs }}</div>
+          <div class="stat-label">Notifications</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="bi bi-award-fill"></i>
+          </div>
+          <div class="stat-number">80%</div>
+          <div class="stat-label">Profile Completion</div>
+        </div>
+
+      </div>
+
+      <!-- Recommended Jobs -->
+      <div class="jobs-card">
+
+        <h3>
+          Recommended Jobs
+        </h3>
+
+        {% if jobs %}
+          {% for job in jobs %}
+            <div class="job-item">
+
+              <div class="job-top">
+
+                <div>
+                  <div class="job-title">
+                    {{ job.title }}
+                  </div>
+
+                  <div class="job-company">
+                    {{ job.company_name or job.employer.company_name if job.employer is defined else 'Company' }}
+                  </div>
+                </div>
+
+                <div class="job-badge">
+                  {{ job.job_type or 'Full Time' }}
+                </div>
+
+              </div>
+
+              <p class="text-muted mb-0">
+                {{ job.description or 'No description available.' }}
+              </p>
+
+              <div class="job-meta">
+                <span>
+                  <i class="bi bi-geo-alt-fill"></i>
+                  {{ job.location or 'Location not specified' }}
+                </span>
+
+                <span>
+                  <i class="bi bi-cash-stack"></i>
+                  {{ job.salary or 'Salary not disclosed' }}
+                </span>
+
+                <span>
+                  <i class="bi bi-clock-fill"></i>
+                  {{ job.created_at.strftime('%d %b %Y') if job.created_at else 'Recently posted' }}
+                </span>
+              </div>
+
+              <div class="d-flex gap-2 flex-wrap mt-3">
+
+                {% if job.id in applied_ids %}
+                  <button class="btn btn-success btn-sm" disabled>
+                    <i class="bi bi-check-circle-fill"></i>
+                    Applied
+                  </button>
+                {% else %}
+                  <form method="POST"
+                        action="{{ url_for('seeker.apply_job', job_id=job.id) }}">
+                    <button type="submit"
+                            class="btn btn-primary btn-sm">
+                      <i class="bi bi-send-fill"></i>
+                      Apply
+                    </button>
+                  </form>
+                {% endif %}
+
+                {% if job.id in saved_ids %}
+                  <form method="POST"
+                        action="{{ url_for('seeker.unsave_job', job_id=job.id) }}">
+                    <button type="submit"
+                            class="btn btn-outline-danger btn-sm">
+                      <i class="bi bi-bookmark-x-fill"></i>
+                      Unsave
+                    </button>
+                  </form>
+                {% else %}
+                  <form method="POST"
+                        action="{{ url_for('seeker.save_job', job_id=job.id) }}">
+                    <button type="submit"
+                            class="btn btn-outline-warning btn-sm">
+                      <i class="bi bi-bookmark-fill"></i>
+                      Save
+                    </button>
+                  </form>
+                {% endif %}
+
+              </div>
+
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted mb-0">
+            No recommended jobs available right now.
+          </p>
+        {% endif %}
+      </div>
+
+    </section>
+
+  </div>
+
+</div>
+{% endblock %}
